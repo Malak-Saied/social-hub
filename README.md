@@ -1,3 +1,8 @@
+## Prepared by 
+-Malak Saeed
+-Basant Mohamed
+-Karim Abdelwahab
+
 Introduction 
 # 🌐 SocialHub 
 Mini social media platform (Facebook-like) built with *Django 4.2*.   
