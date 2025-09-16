@@ -1,0 +1,220 @@
+{% extends "user/base.html" %} {% load static %} {% block content %}
+
+<div class="home-button-container">
+  <a href="{% url 'home' %}" class="btn btn-home">Home</a>
+</div>
+
+<div class="profile-container">
+  <div class="profile-card">
+    <div class="profile-pic">
+      <img
+        src="{{ user_profile.profile.profile_pic.url|default:'/static/images/default.png' }}"
+        alt="Profile Picture"
+      />
+    </div>
+
+    <div class="profile-info">
+      <h2>{{ user_profile.first_name }} {{ user_profile.last_name }}</h2>
+      <p class="username">@{{ user_profile.username }}</p>
+      <p class="bio">{{ user_profile.profile.bio|default:"No bio yet." }}</p>
+
+      <div class="profile-actions">
+        {% if user_profile == request.user %}
+        <!-- مش هنعرض أي أزرار لنفسك -->
+        {% else %} {% if is_friend %}
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="remove_friend" class="btn btn-unfriend">
+            ❌ Unfriend
+          </button>
+        </form>
+        {% elif request_received %}
+        <form method="post" style="display: inline">
+          {% csrf_token %}
+          <button type="submit" name="accept_friend" class="btn btn-accept">
+            ✅ Accept
+          </button>
+        </form>
+        <form method="post" style="display: inline">
+          {% csrf_token %}
+          <button type="submit" name="remove_friend" class="btn btn-reject">
+            ❌ Reject
+          </button>
+        </form>
+        {% elif request_sent %}
+        <button class="btn btn-pending" disabled>⏳ Request Sent</button>
+        {% else %} {% if user_profile.profile.privacy == "public" %}
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="add_friend" class="btn btn-add">
+            Add Friend
+          </button>
+        </form>
+        {% else %}
+        <p>This account is private.</p>
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="add_friend" class="btn btn-add">
+            Send Friend Request
+          </button>
+        </form>
+        {% endif %} {% endif %} {% endif %}
+      </div>
+
+      <div class="posts-section">
+        {% if posts %} {% for post in posts %}
+        <div class="post" style="margin-bottom: 20px">
+          {% if post.image %}
+          <img
+            src="{{ post.image.url }}"
+            alt="Post Image"
+            style="max-width: 350px; border-radius: 8px"
+          />
+          {% endif %} {% if post.content %}
+          <p>{{ post.content }}</p>
+          {% endif %}
+
+          <small>Posted on {{ post.created_at|date:"M d, Y H:i" }}</small>
+        </div>
+        <hr />
+        {% endfor %} {% else %}
+        <p>This user has no posts yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- CSS -->
+  <style>
+    /* ========== Profile Page Style ========== */
+    .profile-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 40px;
+    }
+
+    .profile-card {
+      background: #fff;
+      border-radius: 15px;
+      padding: 40px;
+      width: 80%;
+      max-width: 800px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      position: relative;
+    }
+
+    .profile-pic img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid #4a90e2;
+      object-fit: cover;
+      margin-bottom: 15px;
+    }
+
+    .profile-info h2 {
+      font-size: 24px;
+      margin: 10px 0 5px;
+      color: #333;
+    }
+
+    .profile-info .username {
+      color: #777;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    .profile-info .bio {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    /* زرار Home */
+    .home-button-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .btn-home {
+      background: #4a90e2;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .btn-home:hover {
+      opacity: 0.85;
+    }
+
+    .profile-actions form,
+    .profile-actions a {
+      display: inline-block;
+      margin: 5px;
+    }
+
+    .btn {
+      padding: 8px 15px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-add {
+      background: pink;
+      color: black;
+      margin-top: 15px;
+    }
+
+    .btn-accept {
+      background: #28a745;
+      color: #fff;
+    }
+
+    .btn-reject {
+      background: #dc3545;
+      color: #fff;
+    }
+
+    .btn-unfriend {
+      background: #ff4d4f;
+      color: #fff;
+    }
+
+    .btn-pending {
+      background: #ffc107;
+      color: #fff;
+      cursor: not-allowed;
+    }
+
+    .btn:hover:not([disabled]) {
+      opacity: 0.85;
+    }
+
+    /* بوستات */
+    .posts-section {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .posts-section img {
+      display: block;
+      margin-bottom: 10px;
+      margin-left: 160px;
+    }
+
+    .posts-section small {
+      color: gray;
+      font-size: 12px;
+    }
+  </style>
+  {% endblock %}
+</div>

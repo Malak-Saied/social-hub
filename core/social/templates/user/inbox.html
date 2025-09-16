@@ -1,0 +1,208 @@
+{% extends "user/base.html" %} {% load static %} {% block title %}Messages -
+Social App{% endblock %} {% block styles %}
+<style>
+  .chat-container {
+    display: flex;
+    height: 85vh;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+  }
+
+  /* Sidebar Friends */
+  .friends-list {
+    width: 25%;
+    background: #8e8d8d;
+    border-right: 1px solid #ddd;
+    overflow-y: auto;
+  }
+
+  .friends-list h3 {
+    padding: 15px;
+    margin: 0;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+    font-size: 18px;
+  }
+
+  .friends-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .friends-list li {
+    padding: 12px 15px;
+    border-bottom: 1px solid #eee;
+    transition: background 0.2s;
+  }
+
+  .friends-list li:hover {
+    background: #eaeaea;
+  }
+
+  .friends-list li.active {
+    background: #ddd;
+    font-weight: bold;
+  }
+
+  .friends-list a {
+    text-decoration: none;
+    color: #333;
+    display: block;
+  }
+
+  /* Chat Area */
+  .chat-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #9ef3a9;
+  }
+
+  .messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+  }
+
+  /* Message bubbles */
+  .message {
+    max-width: 70%;
+    margin: 8px 0;
+    padding: 10px 15px;
+    border-radius: 15px;
+    position: relative;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .message.sent {
+    background: #66b5f0;
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .message.received {
+    background: #fff;
+    margin-right: auto;
+    border: 1px solid #eee;
+  }
+
+  .message strong {
+    font-size: 12px;
+    color: #555;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .message img {
+    max-width: 150px;
+    border-radius: 10px;
+    margin-top: 5px;
+  }
+
+  .timestamp {
+    font-size: 11px;
+    color: #888;
+    margin-top: 5px;
+    display: block;
+  }
+
+  /* Input area */
+  .chat-input {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    background: #fff;
+  }
+
+  .chat-input input[type="text"] {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    outline: none;
+    margin-right: 8px;
+  }
+
+  .chat-input input[type="file"] {
+    margin-right: 8px;
+  }
+
+  .chat-input button {
+    background: #335de7;
+    border: none;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .chat-input button:hover {
+    background: #1ebd5a;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="chat-container">
+  <div class="friends-list">
+    <h3>Friends</h3>
+    <ul>
+      {% for friend in friends %}
+      <li class="{% if chat_user and friend == chat_user %}active{% endif %}">
+        <a href="{% url 'inbox' friend.username %}"> {{ friend.username }} </a>
+      </li>
+      {% empty %}
+      <li>No friends yet.</li>
+      {% endfor %}
+    </ul>
+    <div style="padding: 15px; border-top: 1px solid #ddd; text-align: center">
+      <a
+        href="{% url 'home' %}"
+        style="
+          display: inline-block;
+          padding: 10px 20px;
+          background: #007bff;
+          color: #fff;
+          border-radius: 20px;
+          text-decoration: none;
+          transition: background 0.2s;
+        "
+      >
+        🏠 Home
+      </a>
+    </div>
+  </div>
+
+  <div class="chat-box">
+    {% if chat_user %}
+    <div class="messages">
+      {% for msg in messages_thread %}
+      <div
+        class="message {% if msg.sender == request.user %}sent{% else %}received{% endif %}"
+      >
+        <strong>{{ msg.sender.username }}</strong>
+        {{ msg.content }} {% if msg.image %}
+        <br /><img src="{{ msg.image.url }}" />
+        {% endif %}
+        <span class="timestamp">{{ msg.timestamp|date:"M d, H:i" }}</span>
+      </div>
+      {% empty %}
+      <p style="text-align: center; color: #888">No messages yet. Say hi!</p>
+      {% endfor %}
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="chat-input">
+      {% csrf_token %}
+      <input type="text" name="content" placeholder="Type a message..." />
+      <input type="file" name="image" />
+      <button type="submit">Send</button>
+    </form>
+    {% else %}
+    <p style="margin: auto; color: #555">Select a friend to start chatting</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
